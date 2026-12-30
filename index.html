@@ -80,7 +80,7 @@ async function logout(){await db.auth.signOut();location.reload();}
 <p id="bmsg"></p>
 <button onclick="birdCard.style.display='none'">Band Karo</button>
 </div>
-<script>`</body></html>`
+<script>
 let curCage=null;
 loadCages=async function(){
 let r=await db.from("cages").select("*").eq("aviary_id",aviaryId).order("cage_no");
@@ -107,3 +107,26 @@ let r=await db.from("birds").insert({aviary_id:aviaryId,cage_id:curCage,gender:g
 bmsg.textContent=r.error?r.error.message:(g=="male"?"Male":"Female")+" save ho gaya";
 }
 </script>
+<script>
+mRing.insertAdjacentHTML("afterend",'<input id="mSpecies" placeholder="Male Species (type karo)">');
+fRing.insertAdjacentHTML("afterend",'<input id="fSpecies" placeholder="Female Species (type karo)">');
+let oldOpen=openCage;
+openCage=async function(id,no){
+await oldOpen(id,no);
+mSpecies.value="";fSpecies.value="";
+let r=await db.from("birds").select("*").eq("cage_id",id);
+if(r.data)r.data.forEach(b=>{
+if(b.gender=="male")mSpecies.value=b.species||"";
+if(b.gender=="female")fSpecies.value=b.species||"";
+});
+};
+saveBird=async function(g){
+let ring=g=="male"?mRing.value.trim():fRing.value.trim();
+let dob=g=="male"?mDob.value:fDob.value;
+let species=g=="male"?mSpecies.value.trim():fSpecies.value.trim();
+if(!ring){bmsg.textContent="Ring number likho";return;}
+await db.from("birds").delete().eq("cage_id",curCage).eq("gender",g);
+let r=await db.from("birds").insert({aviary_id:aviaryId,cage_id:curCage,gender:g,ring_no:ring,species:species,dob:dob||null});
+bmsg.textContent=r.error?r.error.message:(g=="male"?"Male":"Female")+" save ho gaya";
+};
+</script></body></html>
