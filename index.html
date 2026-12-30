@@ -136,9 +136,3 @@ if(r.error){cmsg.textContent=r.error.message;return;}
 cageList.innerHTML=r.data.length?r.data.map(c=>`<div class="cage"><span>Cage ${c.cage_no}</span><span><button onclick="openCage('${c.id}','${c.cage_no}')">Details</button> <button onclick="delCage('${c.id}')">Delete</button></span></div>`).join(""):"Abhi koi cage nahi hai.";
 };
 </script>`</body></html>`
-loadCages=async function(){
-let r=await db.from("cages").select("*").eq("aviary_id",aviaryId).order("cage_no");
-if(r.error){cmsg.textContent=r.error.message;return;}
-cageList.innerHTML=r.data.length?r.data.map(c=>`<div class="cage"><span>Cage ${c.cage_no}</span><span><button onclick="openCage('${c.id}','${c.cage_no}')">Details</button> <button onclick="delCage('${c.id}')">Delete</button></span></div>`).join(""):"Abhi koi cage nahi hai.";
-};
-</script></body></html>
