@@ -66,4 +66,44 @@ cageNo.value="";cmsg.textContent="Cage add ho gaya";loadCages();
 }
 async function delCage(id){if(confirm("Ye cage delete kar dein?")){await db.from("cages").delete().eq("id",id);loadCages();}}
 async function logout(){await db.auth.signOut();location.reload();}
-</script></body></html>
+</script>
+<div class="card" id="birdCard" style="display:none">
+<h2 id="birdTitle"></h2>
+<h3>♂ Male</h3>
+<input id="mRing" placeholder="Male Ring Number">
+<label>Date of Birth</label><input id="mDob" type="date">
+<button onclick="saveBird('male')">Male Save Karo</button>
+<h3>♀ Female</h3>
+<input id="fRing" placeholder="Female Ring Number">
+<label>Date of Birth</label><input id="fDob" type="date">
+<button onclick="saveBird('female')">Female Save Karo</button>
+<p id="bmsg"></p>
+<button onclick="birdCard.style.display='none'">Band Karo</button>
+</div>
+<script>`</body></html>`
+let curCage=null;
+loadCages=async function(){
+let r=await db.from("cages").select("*").eq("aviary_id",aviaryId).order("cage_no");
+if(r.error){cmsg.textContent=r.error.message;return;}
+cageList.innerHTML=r.data.length?r.data.map(c=>`<div class="cage"><span>Cage ${c.cage_no}</span><span><button onclick="openCage('${c.id}','${c.cage_no}')">Male / Female</button> <button onclick="delCage('${c.id}')">Delete</button></span></div>`).join(""):"Abhi koi cage nahi hai.";
+};
+async function openCage(id,no){
+curCage=id;birdTitle.textContent="Cage "+no+" - Pair";
+mRing.value="";mDob.value="";fRing.value="";fDob.value="";bmsg.textContent="";
+birdCard.style.display="block";birdCard.scrollIntoView();
+let r=await db.from("birds").select("*").eq("cage_id",id);
+if(r.error){bmsg.textContent=r.error.message;return;}
+r.data.forEach(b=>{
+if(b.gender=="male"){mRing.value=b.ring_no||"";mDob.value=b.dob||"";}
+if(b.gender=="female"){fRing.value=b.ring_no||"";fDob.value=b.dob||"";}
+});
+}
+async function saveBird(g){
+let ring=g=="male"?mRing.value.trim():fRing.value.trim();
+let dob=g=="male"?mDob.value:fDob.value;
+if(!ring){bmsg.textContent="Ring number likho";return;}
+await db.from("birds").delete().eq("cage_id",curCage).eq("gender",g);
+let r=await db.from("birds").insert({aviary_id:aviaryId,cage_id:curCage,gender:g,ring_no:ring,dob:dob||null});
+bmsg.textContent=r.error?r.error.message:(g=="male"?"Male":"Female")+" save ho gaya";
+}
+</script>
