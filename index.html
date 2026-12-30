@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aviary App</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:sans-serif;background:#0f3d2e;color:#fff;margin:0;padding:20px}
+.card{background:#fff;color:#111;border-radius:16px;padding:20px;max-width:420px;margin:30px auto}
+input,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+button{background:#f5b301;border:0;font-weight:bold}
+h1{text-align:center}.foot{text-align:center;opacity:.8;font-size:13px;margin-top:20px}
+</style></head><body>
+<h1 id="title">🦜 My Aviary</h1>
+<div class="card" id="auth">
+<input id="mobile" placeholder="Mobile Number 03xxxxxxxxx" inputmode="tel">
+<input id="pass" type="password" placeholder="Password">
+<input id="aviary" placeholder="Aviary Name (sirf naye account ke liye)">
+<button onclick="signup()">Naya Account Banao</button>
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+<div class="card" id="home" style="display:none">
+<h2 id="welcome"></h2>
+<p>Login ho gaya hai. Agle step mein yahan Cages ayenge.</p>
+<button onclick="logout()">Logout</button>
+</div>
+<div class="foot">Developed by AUZ AVIARY</div>
+<script>
+const db=supabase.createClient("https://arbknlyusaozgqpmvaic.supabase.co","sb_publishable_ITlEVcNrSEjagZpPEnkRng_lN1tUMWy");
+const email=()=>mobile.value.trim()+"@auzaviary.app";
+async function signup(){
+if(!aviary.value.trim()){msg.textContent="Pehle Aviary ka naam likho";return;}
+let r=await db.auth.signUp({email:email(),password:pass.value});
+if(r.error){msg.textContent=r.error.message;return;}
+let a=await db.from("aviaries").insert({owner_id:r.data.user.id,name:aviary.value.trim()}).select().single();
+if(a.error){msg.textContent=a.error.message;return;}
+await db.from("aviary_members").insert({aviary_id:a.data.id,user_id:r.data.user.id,mobile:mobile.value.trim(),role:"owner",permission:"full"});
+show(a.data.name);
+}
+async function login(){
+let r=await db.auth.signInWithPassword({email:email(),password:pass.value});
+if(r.error){msg.textContent="Mobile ya password ghalat hai";return;}
+let m=await db.from("aviary_members").select("*,aviaries(name)").eq("user_id",r.data.user.id).single();
+if(m.error||!m.data){msg.textContent="Is number ki koi aviary nahi mili";return;}
+if(m.data.is_disabled){msg.textContent="Aap ka access owner ne disable kar diya hai";return;}
+show(m.data.aviaries.name);
+}
+function show(name){title.textContent="🦜 "+name;welcome.textContent="Welcome to "+name;auth.style.display="none";home.style.display="block";}
+async function logout(){await db.auth.signOut();location.reload();}
+</script></body></html>
