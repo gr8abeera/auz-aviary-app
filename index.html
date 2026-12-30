@@ -141,4 +141,7 @@ e.childNodes.forEach(n=>{
 if(n.nodeType==3)n.textContent=n.textContent.replaceAll("``","");
 });
 });
+</script><script>
+let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let n;while(n=w.nextNode())n.textContent=n.textContent.replaceAll("`","");
 </script></body></html>
